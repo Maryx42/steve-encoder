@@ -1,0 +1,75 @@
+/* Rename this file to terminal.qss.disabled to restore the original theme.
+   For the executable, place this file beside Steve Encoder.exe. */
+QWidget {
+    background-color: rgb(16, 39, 25);
+    color: #eeeeda;
+    font-size: 20px;
+    font-family: "Sevastopol Interface", "Consolas";
+}
+QLabel { background: transparent; }
+QPushButton, QComboBox, QSpinBox {
+    background-color: #173b27;
+    color: #eeeeda;
+    border: 1px solid #13bb6c;
+    border-radius: 0px;
+}
+QPushButton:hover, QComboBox:hover, QSpinBox:hover {
+    background-color: #205739;
+    border-color: #eeeeda;
+}
+QPushButton:pressed {
+    background-color: #13bb6c;
+    color: #102719;
+}
+QPushButton:focus, QComboBox:focus, QSpinBox:focus {
+    border-color: #eeeeda;
+}
+QPushButton:disabled, QComboBox:disabled, QSpinBox:disabled {
+    color: #728777;
+    background-color: #182d20;
+    border-color: #38553f;
+}
+QComboBox QAbstractItemView {
+    background-color: #102719;
+    color: #eeeeda;
+    selection-background-color: #13bb6c;
+    selection-color: #102719;
+    border: 1px solid #13bb6c;
+}
+QProgressBar {
+    background-color: #102719;
+    border: 1px solid #386344;
+    color: #eeeeda;
+    text-align: center;
+}
+QProgressBar::chunk { background-color: #13bb6c; }
+QToolTip {
+    background-color: #173b27;
+    color: #eeeeda;
+    border: 1px solid #13bb6c;
+}
+DropArea {
+    border: 2px solid #13bb6c;
+    background-color: #102719;
+    border-radius: 0px;
+}
+DropArea[dragActive="true"] {
+    border: 2px dashed #eeeeda;
+    background-color: #205739;
+}
+DropArea QLabel { border: none; background: transparent; }
+
+DropArea[hasPreview="true"] { border: none; background: transparent; }
+
+QPushButton, QComboBox, QSpinBox { min-height: 28px; padding: 3px 8px; }
+QDialogButtonBox QPushButton { min-width: 80px; }
+QPushButton[transport="true"] { min-height: 0px; padding: 0px; }
+
+QWidget#terminalTitleBar { background-color: #102719; }
+QWidget#terminalTitleBar QPushButton {
+    min-height: 0px; min-width: 0px; padding: 0px;
+    border: none; background: transparent; color: #eeeeda;
+    font-family: "Segoe UI"; font-size: 20px;
+}
+QWidget#terminalTitleBar QPushButton:hover { background-color: #205739; }
+QWidget#terminalTitleBar QPushButton#titleClose:hover { background-color: #963c32; }

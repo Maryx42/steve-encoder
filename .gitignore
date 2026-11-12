@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+/build*/
+/dist*/
+/tools/*.exe
+*.usm
+*.m1v
+*.adx
