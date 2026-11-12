@@ -964,7 +964,9 @@ class MainWindow(QWidget):
             "-map", "0:v:0",
             "-vf", ",".join([
                 "setpts=PTS-STARTPTS",
-                f"scale={width}:{height}:flags=lanczos",
+                f"scale={width}:{height}:flags=lanczos:"
+                "force_original_aspect_ratio=decrease:force_divisible_by=2:reset_sar=1",
+                f"rotate=0:ow={width}:oh={height}:c=black:bilinear=0",
                 *self.encode_fade_filters["video"],
             ]),
             "-r", framerate,
