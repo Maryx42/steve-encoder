@@ -430,12 +430,12 @@ class MainWindow(QWidget):
         self.layout.addWidget(self.bitrate_spinbox)
         self.layout.addWidget(self.encode_button)
         self.layout.addWidget(self.cancel_button)
-        self.layout.addWidget(self.restore_button)
         self.layout.addWidget(self.output_mode_label)
         self.layout.addWidget(self.output_mode_combo)
         self.layout.addWidget(self.output_button)
         self.layout.addWidget(self.output_label)
         self.layout.addWidget(self.locate_game_button)
+        self.layout.addWidget(self.restore_button)
         self.layout.addSpacing(15)
         self.layout.addWidget(self.progress_bar)
         self.layout.addSpacing(15)
@@ -1201,16 +1201,17 @@ class MainWindow(QWidget):
                 self.output_path
             )
 
-            self.cleanup_temp_files() # put this line in commentary when testing through temp
+            self.cleanup_temp_files()
 
             # Reset UI after successful completion
             self.progress_bar.setRange(0, 100)
             self.progress_bar.setValue(100)
 
             self.status_label.setText(
-                "USM encoding completed" # put this block in commentary when testing through temp
+                "USM encoding complete, menu replaced"
+                if self.output_mode_combo.currentText() == "Replace Alien: Isolation menu"
+                else "USM export completed"
             )
-            # self.status_label.setText(f"Completed - temp: {self.temp_dir}") # out of comm when temp
 
             self.encode_button.setEnabled(True)
             self.update_restore_button()
