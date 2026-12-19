@@ -10,6 +10,7 @@ a = Analysis(
         ('terminal.qss', '.'),
         ('Sevastopol-Interface.ttf', '.'),
         ('licenses', 'licenses'),
+        ('assets/STEVE_FINALv6_shadePNG.png', 'assets'),
     ],
     hiddenimports=[],
     hookspath=[],

@@ -169,6 +169,16 @@ class DropArea(QFrame):
         self.has_preview = False
         self.preview_pixmap = None
         self.source_preview = None
+
+        self.artwork = QLabel(self)
+        self.artwork.setStyleSheet("border: none; background: transparent;")
+        self.artwork.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.label.setAttribute(Qt.WA_TransparentForMouseEvents)
+
+        self.artwork_pixmap = QPixmap(
+            str(Path(__file__).parent / "assets" / "STEVE_FINALv6_shadePNG.png")
+        )
+
         self.reset_style()
 
     def set_input_enabled(self, enabled):
@@ -256,6 +266,7 @@ class DropArea(QFrame):
             self.label.setText(
                 "Click here to select a video\nor drop a video here"
             )
+        self.update_input_layout()
 
     def show_preview(self, image_path):
         pixmap = QPixmap(str(image_path))
@@ -291,15 +302,41 @@ class DropArea(QFrame):
         self.preview_pixmap = rounded
         self.label.setPixmap(rounded)
 
-    def resizeEvent(self, event):
+    def update_input_layout(self):
+        area = self.contentsRect()
+
+        if self.has_preview:
+            self.artwork.hide()
+            self.label.setGeometry(area)
+            return
+
+        side = min(area.width(), area.height())
+
+        self.artwork.setGeometry(area.x(), area.y(), side, side)
         self.label.setGeometry(
-            0,
-            0,
-            self.width(),
-            self.height()
+            area.x() + side,
+            area.y(),
+            max(0, area.width() - side),
+            area.height()
         )
 
+        if not self.artwork_pixmap.isNull() and side > 0:
+            ratio = self.devicePixelRatioF()
+            pixels = max(1, round(side * ratio))
+            pixmap = self.artwork_pixmap.scaled(
+                pixels,
+                pixels,
+                Qt.KeepAspectRatio,
+                Qt.SmoothTransformation
+            )
+            pixmap.setDevicePixelRatio(ratio)
+            self.artwork.setPixmap(pixmap)
+
+        self.artwork.show()
+
+    def resizeEvent(self, event):
         super().resizeEvent(event)
+        self.update_input_layout()
         self.render_preview()
 
 class ElidedPathLabel(QLabel):
