@@ -2,7 +2,6 @@ import sys
 import subprocess
 import tempfile
 import shutil
-from fractions import Fraction
 
 from pathlib import Path
 from mux_usm import mux_usm
@@ -980,21 +979,6 @@ class MainWindow(QWidget):
         height = 1080
         is_gif = Path(self.selected_video).suffix.lower() == ".gif"
         framerate = self.source_framerate
-        if is_gif:
-            supported_rates = (
-                Fraction(24000, 1001),
-                Fraction(24, 1),
-                Fraction(25, 1),
-                Fraction(30000, 1001),
-                Fraction(30, 1),
-                Fraction(50, 1),
-                Fraction(60000, 1001),
-                Fraction(60, 1),
-            )
-
-            if Fraction(framerate) not in supported_rates:
-                framerate = "60"
-
         self.temp_dir = Path(
             tempfile.mkdtemp(prefix="steve_encoder_")
         )
@@ -1007,15 +991,8 @@ class MainWindow(QWidget):
             str(self.ffmpeg_path),
             "-y",
             *(["-ignore_loop", "1"] if is_gif else []),
-            *(
-                ["-ss", str(self.encode_start)]
-                if self.encode_trimmed and not is_gif else []
-            ),
+            *(["-ss", str(self.encode_start)] if self.encode_trimmed else []),
             "-i", self.selected_video,
-            *(
-                ["-ss", str(self.encode_start)]
-                if self.encode_trimmed and is_gif else []
-            ),
             *(["-t", str(self.encode_duration)] if self.encode_trimmed else []),
             "-map", "0:v:0",
             "-vf", ",".join([
