@@ -176,7 +176,7 @@ class DropArea(QFrame):
         self.label.setAttribute(Qt.WA_TransparentForMouseEvents)
 
         self.artwork_pixmap = QPixmap(
-            str(Path(__file__).parent / "assets" / "STEVE_FINALv6_shadePNG.png")
+            str(Path(__file__).parent / "assets" / "Steve_Artwork.png")
         )
 
         self.reset_style()
@@ -276,14 +276,20 @@ class DropArea(QFrame):
 
         self.source_preview = pixmap
         self.has_preview = True
-        self.render_preview()
         self.reset_style()
+        self.render_preview()
 
     def render_preview(self):
         if self.source_preview is None or self.label.size().isEmpty():
             return
         target = self.label.size()
         fitted = self.source_preview.size().scaled(target, Qt.KeepAspectRatio)
+        # Fill tiny gaps caused by border sizes and pixel rounding.
+        if (
+            target.width() - fitted.width() <= 4
+            and target.height() - fitted.height() <= 4
+        ):
+            fitted = target
         x = (target.width() - fitted.width()) / 2
         y = (target.height() - fitted.height()) / 2
         ratio = self.devicePixelRatioF()
@@ -293,9 +299,6 @@ class DropArea(QFrame):
         painter = QPainter(rounded)
         painter.setRenderHint(QPainter.Antialiasing)
         painter.setRenderHint(QPainter.SmoothPixmapTransform)
-        path = QPainterPath()
-        path.addRoundedRect(x, y, fitted.width(), fitted.height(), 8, 8)
-        painter.setClipPath(path)
         painter.drawPixmap(QRectF(x, y, fitted.width(), fitted.height()),
                            self.source_preview, QRectF(self.source_preview.rect()))
         painter.end()
@@ -383,17 +386,7 @@ class MainWindow(QWidget):
         self.ffmpeg_path = Path(__file__).parent / "tools" / "ffmpeg.exe"
         self.ffprobe_path = Path(__file__).parent / "tools" / "ffprobe.exe"
 
-        self.setWindowTitle("Steve Encoder")
-
-        self.setWindowIcon(
-            QIcon(
-                str(
-                    Path(__file__).parent
-                    / "assets"
-                    / "Steve_Encoder_256.ico"
-                )
-            )
-        )       
+        self.setWindowTitle("Steve Encoder")     
 
         self.allowed_video_extensions = {
             ".mp4",

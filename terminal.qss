@@ -1,7 +1,7 @@
 /* Rename this file to terminal.qss.disabled to restore the original theme.
    For the executable, place this file beside Steve Encoder.exe. */
 QWidget {
-    background-color: rgb(16, 39, 25);
+    background-color: #102719;
     color: #eeeeda;
     font-size: 20px;
     font-family: "Sevastopol Interface", "Consolas";
@@ -58,8 +58,6 @@ DropArea[dragActive="true"] {
     background-color: #205739;
 }
 DropArea QLabel { border: none; background: transparent; }
-
-DropArea[hasPreview="true"] { border: none; background: transparent; }
 
 QPushButton, QComboBox, QSpinBox { min-height: 28px; padding: 3px 8px; }
 QDialogButtonBox QPushButton { min-width: 80px; }
