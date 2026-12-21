@@ -7,7 +7,7 @@ from pathlib import Path
 from mux_usm import mux_usm
 from video_editor import VideoEditor, add_terminal_title_bar
 from PySide6.QtCore import QThread, Signal, Qt, QRectF
-from PySide6.QtGui import QPixmap, QPainter, QPainterPath, QIcon, QFontDatabase, QImageReader
+from PySide6.QtGui import QPixmap, QPainter, QFontDatabase, QImageReader
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -409,7 +409,7 @@ class MainWindow(QWidget):
         self.layout = QVBoxLayout()
         add_terminal_title_bar(self, self.layout)
         self.status_label = QLabel("No video selected")
-        self.encode_button = QPushButton("Encode to USM")
+        # self.encode_button = QPushButton("Encode to USM")
         self.restore_button = QPushButton("Restore Original Menu")
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setEnabled(False)
@@ -868,8 +868,6 @@ class MainWindow(QWidget):
 
             if denominator == 0:
                 return False
-
-            fps = numerator / denominator
 
         except ValueError:
             return False
