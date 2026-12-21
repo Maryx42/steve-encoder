@@ -2,6 +2,7 @@ import sys
 import subprocess
 import tempfile
 import shutil
+from fractions import Fraction
 
 from pathlib import Path
 from mux_usm import mux_usm
@@ -394,7 +395,8 @@ class MainWindow(QWidget):
             ".mkv",
             ".avi",
             ".webm",
-            ".m4v"
+            ".m4v",
+            ".gif"
         }
 
         self.layout = QVBoxLayout()
@@ -554,7 +556,7 @@ class MainWindow(QWidget):
             self,
             "Select Video",
             "",
-            "Video Files (*.mp4 *.mov *.mkv *.avi *.webm);;All Files (*)"
+            "Video and GIF Files (*.mp4 *.mov *.mkv *.avi *.webm *.m4v *.gif);;All Files (*)"
         )
 
         if file_path:
@@ -808,7 +810,8 @@ class MainWindow(QWidget):
                 str(self.ffprobe_path),
                 "-v", "error",
                 "-select_streams", "v:0",
-                "-show_entries", "stream=codec_name,width,height,r_frame_rate,duration",
+                "-show_entries",
+                "stream=codec_name,width,height,r_frame_rate,duration:format=duration",
                 "-of", "default=noprint_wrappers=1",
                 self.selected_video
             ],
@@ -975,7 +978,22 @@ class MainWindow(QWidget):
 
         width = 1920
         height = 1080
+        is_gif = Path(self.selected_video).suffix.lower() == ".gif"
         framerate = self.source_framerate
+        if is_gif:
+            supported_rates = (
+                Fraction(24000, 1001),
+                Fraction(24, 1),
+                Fraction(25, 1),
+                Fraction(30000, 1001),
+                Fraction(30, 1),
+                Fraction(50, 1),
+                Fraction(60000, 1001),
+                Fraction(60, 1),
+            )
+
+            if Fraction(framerate) not in supported_rates:
+                framerate = "60"
 
         self.temp_dir = Path(
             tempfile.mkdtemp(prefix="steve_encoder_")
@@ -988,8 +1006,16 @@ class MainWindow(QWidget):
         command = [
             str(self.ffmpeg_path),
             "-y",
-            *(["-ss", str(self.encode_start)] if self.encode_trimmed else []),
+            *(["-ignore_loop", "1"] if is_gif else []),
+            *(
+                ["-ss", str(self.encode_start)]
+                if self.encode_trimmed and not is_gif else []
+            ),
             "-i", self.selected_video,
+            *(
+                ["-ss", str(self.encode_start)]
+                if self.encode_trimmed and is_gif else []
+            ),
             *(["-t", str(self.encode_duration)] if self.encode_trimmed else []),
             "-map", "0:v:0",
             "-vf", ",".join([
