@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QMenu,
 )
+from still_image_preview import StillImagePlayer
 
 
 class TerminalTitleBar(QWidget):
@@ -652,7 +653,13 @@ class VideoEditor(QDialog):
         self.video_widget.setMinimumSize(1, 1)
         layout.addWidget(self.video_widget, 1)
 
-        self.player = QMediaPlayer(self)
+        if self.video_path.suffix.lower() in parent.allowed_image_extensions:
+            self.player = StillImagePlayer(
+                self,
+                round(parent.video_duration * 1000)
+            )
+        else:
+            self.player = QMediaPlayer(self)
         self.audio_output = QAudioOutput(self)
         self.audio_output.setVolume(0.5)
 

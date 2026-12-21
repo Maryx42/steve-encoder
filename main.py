@@ -7,7 +7,7 @@ from pathlib import Path
 from mux_usm import mux_usm
 from video_editor import VideoEditor, add_terminal_title_bar
 from PySide6.QtCore import QThread, Signal, Qt, QRectF
-from PySide6.QtGui import QPixmap, QPainter, QPainterPath, QIcon, QFontDatabase
+from PySide6.QtGui import QPixmap, QPainter, QPainterPath, QIcon, QFontDatabase, QImageReader
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -398,6 +398,14 @@ class MainWindow(QWidget):
             ".gif"
         }
 
+        self.allowed_image_extensions = {
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".bmp",
+            ".webp",
+        }        
+
         self.layout = QVBoxLayout()
         add_terminal_title_bar(self, self.layout)
         self.status_label = QLabel("No video selected")
@@ -555,7 +563,7 @@ class MainWindow(QWidget):
             self,
             "Select Video",
             "",
-            "Video and GIF Files (*.mp4 *.mov *.mkv *.avi *.webm *.m4v *.gif);;All Files (*)"
+                        "Media Files (*.mp4 *.mov *.mkv *.avi *.webm *.m4v *.gif *.png *.jpg *.jpeg *.bmp *.webp);;All Files (*)"
         )
 
         if file_path:
@@ -690,7 +698,9 @@ class MainWindow(QWidget):
         self.output_button.setEnabled(idle and not replace_menu)
         self.locate_game_button.setEnabled(idle)
         self.bitrate_spinbox.setEnabled(idle)
-        self.edit_button.setEnabled(idle and self.selected_video is not None)
+        self.edit_button.setEnabled(
+            idle and self.selected_video is not None
+        )
         self.drop_area.set_input_enabled(idle)
         self.restore_button.setEnabled(
             idle
@@ -740,8 +750,10 @@ class MainWindow(QWidget):
             self.status_label.setText("Invalid file")
             return
 
-        if path.suffix.lower() not in self.allowed_video_extensions:
-            self.status_label.setText("Unsupported video file")
+        if path.suffix.lower() not in (
+            self.allowed_video_extensions | self.allowed_image_extensions
+        ):
+            self.status_label.setText("Unsupported media file")
             return
 
         self.selected_video = str(path)
@@ -763,7 +775,10 @@ class MainWindow(QWidget):
         self.inspect_audio()
         self.update_max_bitrate()
         self.create_video_preview()
-        self.status_label.setText("Video loaded")
+        is_image = path.suffix.lower() in self.allowed_image_extensions
+        self.status_label.setText(
+            "Image loaded" if is_image else "Video loaded"
+        )
         self.edit_button.setEnabled(True)
 
     def select_output(self):
@@ -804,6 +819,17 @@ class MainWindow(QWidget):
             )
 
     def inspect_video(self):
+        if Path(self.selected_video).suffix.lower() in self.allowed_image_extensions:
+            reader = QImageReader(self.selected_video)
+            reader.setAutoTransform(True)
+
+            if not reader.canRead() or reader.imageCount() > 1:
+                return False
+
+            self.source_framerate = "30/1"
+            self.video_duration = 60.0
+            return True
+
         result = subprocess.run(
             [
                 str(self.ffprobe_path),
@@ -977,7 +1003,10 @@ class MainWindow(QWidget):
 
         width = 1920
         height = 1080
-        is_gif = Path(self.selected_video).suffix.lower() == ".gif"
+        is_image = (
+            Path(self.selected_video).suffix.lower()
+            in self.allowed_image_extensions
+        )
         framerate = self.source_framerate
         self.temp_dir = Path(
             tempfile.mkdtemp(prefix="steve_encoder_")
@@ -990,10 +1019,21 @@ class MainWindow(QWidget):
         command = [
             str(self.ffmpeg_path),
             "-y",
-            *(["-ignore_loop", "1"] if is_gif else []),
+            *(
+                [
+                    "-f", "image2",
+                    "-pattern_type", "none",
+                    "-loop", "1",
+                    "-framerate", "30",
+                ]
+                if is_image else []
+            ),
             *(["-ss", str(self.encode_start)] if self.encode_trimmed else []),
             "-i", self.selected_video,
-            *(["-t", str(self.encode_duration)] if self.encode_trimmed else []),
+            *(
+                ["-t", str(self.encode_duration)]
+                if self.encode_trimmed or is_image else []
+            ),
             "-map", "0:v:0",
             "-vf", ",".join([
                 "setpts=PTS-STARTPTS",
@@ -1025,7 +1065,11 @@ class MainWindow(QWidget):
         self.encode_button.setEnabled(False)
         self.update_restore_button()        
         self.cancel_button.setEnabled(True)
-        self.status_label.setText("Converting video...")
+        self.status_label.setText(
+            "Converting image to video..."
+            if is_image or Path(self.selected_video).suffix.lower() == ".gif"
+            else "Converting video..."
+        )
 
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
