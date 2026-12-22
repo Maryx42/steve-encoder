@@ -7,7 +7,7 @@ from pathlib import Path
 from mux_usm import mux_usm
 from video_editor import VideoEditor, add_terminal_title_bar
 from PySide6.QtCore import QThread, Signal, Qt, QRectF
-from PySide6.QtGui import QPixmap, QPainter, QFontDatabase, QImageReader
+from PySide6.QtGui import QPixmap, QPainter, QFontDatabase, QImageReader, QIcon
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -158,7 +158,7 @@ class DropArea(QFrame):
         self.input_enabled = True
 
         self.label = QLabel(
-            "Click here to select a video\nor drop a video here", \
+            "Click to select a video, GIF or image\nor drop one here",
             self
         )
 
@@ -213,7 +213,7 @@ class DropArea(QFrame):
                     self.setProperty("dragActive", True)
                     self.style().unpolish(self)
                     self.style().polish(self)
-                self.label.setText("Release to load video")
+                self.label.setText("Release to load file")
 
                 event.acceptProposedAction()
 
@@ -264,7 +264,7 @@ class DropArea(QFrame):
             self.label.setPixmap(self.preview_pixmap)
         else:
             self.label.setText(
-                "Click here to select a video\nor drop a video here"
+                "Click to select a video, GIF or image\nor drop one here"
             )
         self.update_input_layout()
 
@@ -409,7 +409,6 @@ class MainWindow(QWidget):
         self.layout = QVBoxLayout()
         add_terminal_title_bar(self, self.layout)
         self.status_label = QLabel("No video selected")
-        # self.encode_button = QPushButton("Encode to USM")
         self.restore_button = QPushButton("Restore Original Menu")
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setEnabled(False)
@@ -1371,6 +1370,9 @@ app = QApplication(sys.argv)
 
 # External files can override the bundled theme; --original-theme bypasses it.
 bundle_dir = Path(__file__).resolve().parent
+app.setWindowIcon(
+    QIcon(str(bundle_dir / "assets" / "Steve_Encoder_icon.ico"))
+)
 theme_dir = Path(sys.executable).parent if getattr(sys, "frozen", False) else bundle_dir
 theme_path = theme_dir / "terminal.qss"
 if not theme_path.is_file():

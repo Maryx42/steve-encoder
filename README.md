@@ -1,8 +1,8 @@
 # Steve Encoder
 
 <p>
-  <img src="assets/Steve_Encoder.png" alt="Steve Encoder"><br>
-  <sub>Artwork by Sal (pienipallosalaatti)</sub>
+  <img src="assets/Steve_Encoder_README_img.png" alt="Steve Encoder"><br>
+  <sub>Xenomorph artwork by Sal (pienipallosalaatti)</sub>
 </p>
 
 Create custom Alien: Isolation menu backgrounds from videos, animated GIFs and still images.
@@ -12,7 +12,7 @@ Steve Encoder converts your media into USM using FFmpeg and a custom Python muxe
 ## Features
 
 - Video input: MP4, MOV, MKV, AVI, WebM and M4V.
-- Animated GIF input, using one animation cycle.
+- Animated GIF input.
 - Still-image input: PNG, JPG/JPEG, BMP and static WebP.
 - A 60-second default timeline for still images.
 - Trimming, custom audio, silence, volume adjustment, and video/audio fades.
@@ -27,7 +27,7 @@ Download the Windows x64 build from [Releases](https://github.com/Maryx42/steve-
 Choose either:
 
 - **Steve-Encoder.exe** — a standalone executable.
-- **Steve-Encoder-Portable.zip** — extract the entire ZIP, then run `Steve Encoder.exe` inside the extracted folder.
+- **Steve-Encoder-Portable.zip** — extract the entire ZIP, then run `Steve-Encoder.exe` inside the extracted folder.
 
 No installation is required. Both downloads include the required FFmpeg tools and Python runtime.
 
@@ -49,11 +49,11 @@ Before the first replacement, Steve Encoder copies the existing menu video to `K
 
 Select **Replace Alien: Isolation menu**, then click **Restore Original Menu** to copy that backup back into place.
 
-### GIFs and still images
-
-GIFs use their own animation duration. They are exported once, with any selected trim, audio and fades applied.
+### Still images
 
 Still images have a 60-second default timeline. You can shorten it in the editor and add audio and fades.
+
+### Output resolution
 
 The exported USM uses a 1920×1080 frame. The entire picture is fitted inside it while preserving its proportions, with unused space filled in black.
 
@@ -63,12 +63,12 @@ The tested environment is Windows x64 with Python 3.12.10.
 
 From the repository folder in PowerShell:
 
-```powershell
+```text
 py -3.12 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Download [the tested FFmpeg tools](https://github.com/Maryx42/steve-encoder/releases/download/v1.0/steve-encoder-ffmpeg-8.1.1-win-x64.zip) and extract the ZIP into the repository folder.
+Download [the developer tools](https://github.com/Maryx42/steve-encoder/releases/download/v1.0/Steve_Encoder_Developer_Tools.zip) and extract the ZIP into the repository folder.
 
 The result should include:
 
@@ -85,7 +85,7 @@ steve-encoder/
 
 Run the application:
 
-```powershell
+```text
 & .\.venv\Scripts\python.exe .\main.py
 ```
 
@@ -98,7 +98,7 @@ The tools ZIP contains the project's tested FFmpeg 8.1.1 build. The expected SHA
 
 To check your copies:
 
-```powershell
+```text
 Get-FileHash -Algorithm SHA256 .\tools\ffmpeg.exe, .\tools\ffprobe.exe
 ```
 
@@ -106,13 +106,13 @@ Get-FileHash -Algorithm SHA256 .\tools\ffmpeg.exe, .\tools\ffprobe.exe
 
 After completing the source setup:
 
-```powershell
+```text
 & .\.venv\Scripts\python.exe -m PyInstaller --clean --workpath .\build_release --distpath .\dist_release "Steve Encoder Release.spec"
 ```
 
 Launch the result:
 
-```powershell
+```text
 & ".\dist_release\Steve Encoder\Steve Encoder.exe"
 ```
 

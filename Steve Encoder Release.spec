@@ -6,7 +6,7 @@ a = Analysis(
     pathex=[],
     binaries=[('tools/ffmpeg.exe', 'tools'),('tools/ffprobe.exe', 'tools')],
     datas=[
-        ('assets/Steve_Encoder_256.ico', 'assets'),
+        ('assets/Steve_Encoder_icon.ico', 'assets'),
         ('terminal.qss', '.'),
         ('Sevastopol-Interface.ttf', '.'),
         ('licenses', 'licenses'),
@@ -62,7 +62,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['assets/Steve_Encoder_256.ico'],
+    icon=['assets/Steve_Encoder_icon.ico'],
 )
 
 coll = COLLECT(
