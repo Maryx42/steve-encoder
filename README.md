@@ -14,6 +14,7 @@ Steve Encoder converts your media into USM using FFmpeg and a custom Python muxe
 - Video input: MP4, MOV, MKV, AVI, WebM and M4V.
 - Animated GIF input.
 - Still-image input: PNG, JPG/JPEG, BMP and static WebP.
+- Steam and Epic Games installation detection.
 - A 60-second default timeline for still images.
 - Trimming, custom audio, silence, volume adjustment, and video/audio fades.
 - Frame stepping and audio waveform previews.
@@ -26,8 +27,8 @@ Download the Windows x64 build from [Releases](https://github.com/Maryx42/steve-
 
 Choose either:
 
-- **Steve-Encoder.exe** — a standalone executable.
-- **Steve-Encoder-Portable.zip** — extract the entire ZIP, then run `Steve-Encoder.exe` inside the extracted folder.
+- **Steve Encoder.exe** — a standalone executable.
+- **Steve-Encoder-Portable.zip** — extract the entire ZIP, then run `Steve Encoder.exe` inside the extracted folder.
 
 No installation is required. Both downloads include the required FFmpeg tools and Python runtime.
 
@@ -37,17 +38,20 @@ No installation is required. Both downloads include the required FFmpeg tools an
 2. Optionally select **Edit Video** to trim the timeline, choose audio, adjust volume or add fades. Click **Apply** to keep your changes.
 3. Choose a video bitrate. The default is 30 Mbps. The maximum is adjusted according to the input duration.
 4. Choose an output mode:
-   - **Replace Alien: Isolation menu** writes the result to the game's menu-video location.
+   - **Replace Alien: Isolation menu (Steam)** writes the result to your Steam installation.
+   - **Replace Alien: Isolation menu (Epic Games)** writes the result to your Epic Games installation.
    - **Save custom USM** lets you choose a custom output location.
 5. Click **Encode to USM** and wait for completion.
 
-If the game is not detected automatically, use **Locate Alien: Isolation** to select its installation folder.
+Steam is selected by default. Selecting Epic Games searches for that installation. If the selected installation is not detected, use **Locate Alien: Isolation** to select its installation folder. This button is disabled once the location is known.
 
 ### Restoring the menu
 
-Before the first replacement, Steve Encoder copies the existing menu video to `KGCROP_backup.usm` beside the game's `KGCROP.usm` file.
+Before the first replacement, Steve Encoder copies the existing menu video to `KGCROP_backup.usm` beside the game's `KGCROP.usm` file. Steam and Epic Games installations each have their own backup.
 
-Select **Replace Alien: Isolation menu**, then click **Restore Original Menu** to copy that backup back into place.
+Select the output mode for the installation you want to restore, then click **Restore Original Menu**. The button is disabled when no backup exists for that installation.
+
+The backup preserves whichever menu video was present before Steve Encoder's first replacement. If it was already modified, restoring the backup restores that modified version.
 
 ### Still images
 
@@ -101,8 +105,6 @@ To check your copies:
 ```text
 Get-FileHash -Algorithm SHA256 .\tools\ffmpeg.exe, .\tools\ffprobe.exe
 ```
-
-## Build the Windows application
 
 After completing the source setup:
 

@@ -2,6 +2,8 @@ import sys
 import subprocess
 import tempfile
 import shutil
+import json
+import os
 
 from pathlib import Path
 from mux_usm import mux_usm
@@ -413,13 +415,17 @@ class MainWindow(QWidget):
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setEnabled(False)
         self.output_mode_label = QLabel("Output mode:")
-        self.locate_game_button = QPushButton("Locate Alien: Isolation")
 
         self.output_mode_combo = QComboBox()
-        self.output_mode_combo.addItems([
-            "Replace Alien: Isolation menu",
-            "Save custom USM"
-        ])
+        self.output_mode_combo.addItem(
+            "Replace Alien: Isolation menu (Steam)", "steam"
+        )
+        self.output_mode_combo.addItem(
+            "Replace Alien: Isolation menu (Epic Games)", "epic"
+        )
+        self.output_mode_combo.addItem(
+            "Save custom USM", "custom"
+        )
 
         self.setLayout(self.layout)
         self.selected_video = None
@@ -432,13 +438,12 @@ class MainWindow(QWidget):
 
         self.game_relative_path = Path("steamapps/common/Alien Isolation/DATA/UI/MOVIES/KGCROP.usm")
 
-        detected_game_usm = self.detect_alien_isolation()
+        self.game_usm_paths = {
+            "steam": self.detect_alien_isolation(),
+            "epic": None,
+        }
 
-        if detected_game_usm:
-            self.default_game_usm_path = detected_game_usm
-        else:
-            self.default_game_usm_path = None
-
+        self.default_game_usm_path = self.game_usm_paths["steam"]
         self.output_path = self.default_game_usm_path
 
         self.output_button = QPushButton("Change Output")
@@ -472,7 +477,6 @@ class MainWindow(QWidget):
         self.layout.addWidget(self.output_mode_combo)
         self.layout.addWidget(self.output_button)
         self.layout.addWidget(self.output_label)
-        self.layout.addWidget(self.locate_game_button)
         self.layout.addWidget(self.restore_button)
         self.layout.addSpacing(15)
         self.layout.addWidget(self.progress_bar)
@@ -483,7 +487,6 @@ class MainWindow(QWidget):
         self.restore_button.clicked.connect(self.restore_original_menu)
         self.cancel_button.clicked.connect(self.cancel_encoding)
         self.output_mode_combo.currentIndexChanged.connect(self.output_mode_changed)
-        self.locate_game_button.clicked.connect(self.select_game_folder)
         self.drop_area.file_dropped.connect(self.load_video)
         self.drop_area.clicked.connect(self.select_video)
         self.edit_button.clicked.connect(self.open_video_editor)
@@ -649,40 +652,70 @@ class MainWindow(QWidget):
 
         return None
 
+    def detect_epic_alien_isolation(self):
+        relative_path = Path("DATA/UI/MOVIES/KGCROP.usm")
+        manifest_dir = (
+            Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData"))
+            / "Epic"
+            / "EpicGamesLauncher"
+            / "Data"
+            / "Manifests"
+        )
+
+        for manifest_path in manifest_dir.glob("*.item"):
+            try:
+                manifest = json.loads(
+                    manifest_path.read_text(encoding="utf-8-sig")
+                )
+            except (OSError, ValueError):
+                continue
+
+            if not isinstance(manifest, dict):
+                continue
+
+            install_location = manifest.get("InstallLocation")
+            if not isinstance(install_location, str) or not install_location:
+                continue
+
+            candidate = Path(install_location) / relative_path
+            if candidate.is_file():
+                return candidate
+
+        candidate = (
+            Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+            / "Epic Games"
+            / "AlienIsolation"
+            / relative_path
+        )
+
+        return candidate if candidate.is_file() else None        
+
     def select_game_folder(self):
+        mode = self.output_mode_combo.currentData()
+        if mode == "custom":
+            return
+
         folder = QFileDialog.getExistingDirectory(
             self,
-            "Select Alien Isolation Folder"
+            "Select Alien: Isolation installation folder"
         )
 
         if not folder:
             return
 
-        game_folder = Path(folder)
+        candidate = Path(folder) / "DATA/UI/MOVIES/KGCROP.usm"
 
-        candidate = (
-            game_folder
-            / "DATA"
-            / "UI"
-            / "MOVIES"
-            / "KGCROP.usm"
-        )
-
-        if not candidate.exists():
+        if not candidate.is_file():
             self.status_label.setText(
                 "KGCROP.usm not found in selected folder"
             )
             return
 
+        self.game_usm_paths[mode] = candidate
         self.default_game_usm_path = candidate
-
-        if self.output_mode_combo.currentText() == "Replace Alien: Isolation menu":
-            self.output_path = candidate
-            self.output_label.setText(str(candidate))
-
+        self.output_path = candidate
+        self.output_label.setText(str(candidate))
         self.update_restore_button()
-        self.locate_game_button.setVisible(False)
-
         self.status_label.setText(
             "Alien: Isolation location updated"
         )
@@ -690,12 +723,17 @@ class MainWindow(QWidget):
     def update_restore_button(self):
         idle = self.encode_button.isEnabled()
         replace_menu = (
-            self.output_mode_combo.currentText() == "Replace Alien: Isolation menu"
+            self.output_mode_combo.currentData() != "custom"
         )
         # Keep all input settings locked through video, audio, and USM stages.
         self.output_mode_combo.setEnabled(idle)
-        self.output_button.setEnabled(idle and not replace_menu)
-        self.locate_game_button.setEnabled(idle)
+        self.output_button.setEnabled(
+            idle
+            and (
+                not replace_menu
+                or self.default_game_usm_path is None
+            )
+        )
         self.bitrate_spinbox.setEnabled(idle)
         self.edit_button.setEnabled(
             idle and self.selected_video is not None
@@ -705,42 +743,33 @@ class MainWindow(QWidget):
             idle
             and replace_menu
             and self.default_game_usm_path is not None
-        )        
+            and self.default_game_usm_path.with_name(
+                "KGCROP_backup.usm"
+            ).is_file()
+        )
 
     def output_mode_changed(self):
-        mode = self.output_mode_combo.currentText()
+        mode = self.output_mode_combo.currentData()
 
-        if mode == "Replace Alien: Isolation menu":
+        if mode == "epic" and self.game_usm_paths["epic"] is None:
+            self.game_usm_paths["epic"] = self.detect_epic_alien_isolation()
+
+        self.default_game_usm_path = self.game_usm_paths.get(mode)
+
+        if mode != "custom":
             self.output_path = self.default_game_usm_path
-
-            self.output_button.setEnabled(False)
-
-            if self.default_game_usm_path:
-                self.output_label.setText(
-                    str(self.default_game_usm_path)
-                )
-
-                self.update_restore_button()
-                self.locate_game_button.setVisible(False)
-
-            else:
-                self.output_label.setText(
-                    "Alien: Isolation not detected"
-                )
-
-                self.update_restore_button()
-                self.locate_game_button.setVisible(True)
-
+            self.output_button.setText("Locate Alien: Isolation")
+            self.output_label.setText(
+                str(self.output_path)
+                if self.output_path is not None
+                else "Alien: Isolation not detected"
+            )
         else:
             self.output_path = None
+            self.output_button.setText("Change Output")
+            self.output_label.setText("No custom output selected")
 
-            self.output_button.setEnabled(True)
-            self.update_restore_button()
-            self.locate_game_button.setVisible(False)
-
-            self.output_label.setText(
-                "No custom output selected"
-            )
+        self.update_restore_button()
 
     def load_video(self, file_path):
         path = Path(file_path)
@@ -781,6 +810,10 @@ class MainWindow(QWidget):
         self.edit_button.setEnabled(True)
 
     def select_output(self):
+        if self.output_mode_combo.currentData() != "custom":
+            self.select_game_folder()
+            return
+
         default_path = ""
 
         if self.output_path is not None:
@@ -801,7 +834,7 @@ class MainWindow(QWidget):
             self.output_label.setText(str(self.output_path))
 
     def backup_original_usm(self):
-        if self.output_mode_combo.currentText() != "Replace Alien: Isolation menu":
+        if self.output_mode_combo.currentData() == "custom":
             return
 
         backup_path = self.default_game_usm_path.with_name(
@@ -934,7 +967,7 @@ class MainWindow(QWidget):
             return
 
         if self.output_path is None:
-            if self.output_mode_combo.currentText() == "Replace Alien: Isolation menu":
+            if self.output_mode_combo.currentData() != "custom":
                 self.status_label.setText(
                     "Alien: Isolation location not found"
                 )
@@ -946,7 +979,7 @@ class MainWindow(QWidget):
             return
 
         if (
-            self.output_mode_combo.currentText() == "Save custom USM"
+            self.output_mode_combo.currentData() == "custom"
             and self.output_path.exists()
         ):
             answer = QMessageBox.question(
@@ -1283,7 +1316,7 @@ class MainWindow(QWidget):
 
             self.status_label.setText(
                 "USM encoding complete, menu replaced"
-                if self.output_mode_combo.currentText() == "Replace Alien: Isolation menu"
+                if self.output_mode_combo.currentData() != "custom"
                 else "USM export completed"
             )
 
