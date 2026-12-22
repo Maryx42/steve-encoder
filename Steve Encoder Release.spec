@@ -11,6 +11,7 @@ a = Analysis(
         ('Sevastopol-Interface.ttf', '.'),
         ('licenses', 'licenses'),
         ('assets/Steve_Artwork.png', 'assets'),
+        ('LICENSE', '.'),
     ],
     hiddenimports=[],
     hookspath=[],

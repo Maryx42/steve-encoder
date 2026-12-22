@@ -130,3 +130,10 @@ This build produces an application folder. Keep its executable and `_internal` f
 ## Feedback
 
 For a bug report, include the input format, the steps you followed, any error message, and whether you used the packaged application or ran from source.
+
+## License
+
+Steve Encoder's application code is licensed under the [MIT License](LICENSE).
+
+Third-party libraries, the font and artwork retain their respective licenses
+and permissions. See [Third-party notices](licenses/THIRD-PARTY-NOTICES.md).
