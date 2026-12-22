@@ -1,37 +1,130 @@
 # Steve Encoder
 
-Steve Encoder is a Windows app for converting video to USM and replacing the
-Alien: Isolation menu video. The editor supports trimming, custom audio,
-volume adjustments, and fades. You can also save a USM without modifying the game.
+<p>
+  <img src="assets/Steve_Encoder.png" alt="Steve Encoder"><br>
+  <sub>Artwork by Sal (pienipallosalaatti)</sub>
+</p>
 
-## Build from source
+Create custom Alien: Isolation menu backgrounds from videos, animated GIFs and still images.
 
-Use Windows x64 and Python 3.12.10. From this directory in PowerShell:
+Steve Encoder converts your media into USM using FFmpeg and a custom Python muxer. You can replace the game's menu background directly or export a USM file to a location of your choice.
+
+## Features
+
+- Video input: MP4, MOV, MKV, AVI, WebM and M4V.
+- Animated GIF input, using one animation cycle.
+- Still-image input: PNG, JPG/JPEG, BMP and static WebP.
+- A 60-second default timeline for still images.
+- Trimming, custom audio, silence, volume adjustment, and video/audio fades.
+- Frame stepping and audio waveform previews.
+- Aspect-ratio preservation within a 1920×1080 output frame.
+- Menu backup and restoration.
+
+## Download
+
+Download the Windows x64 build from [Releases](https://github.com/Maryx42/steve-encoder/releases).
+
+Choose either:
+
+- **Steve-Encoder.exe** — a standalone executable.
+- **Steve-Encoder-Portable.zip** — extract the entire ZIP, then run `Steve Encoder.exe` inside the extracted folder.
+
+No installation is required. Both downloads include the required FFmpeg tools and Python runtime.
+
+## Usage
+
+1. Click the input area or drag a supported file onto it.
+2. Optionally select **Edit Video** to trim the timeline, choose audio, adjust volume or add fades. Click **Apply** to keep your changes.
+3. Choose a video bitrate. The default is 30 Mbps. The maximum is adjusted according to the input duration.
+4. Choose an output mode:
+   - **Replace Alien: Isolation menu** writes the result to the game's menu-video location.
+   - **Save custom USM** lets you choose a custom output location.
+5. Click **Encode to USM** and wait for completion.
+
+If the game is not detected automatically, use **Locate Alien: Isolation** to select its installation folder.
+
+### Restoring the menu
+
+Before the first replacement, Steve Encoder copies the existing menu video to `KGCROP_backup.usm` beside the game's `KGCROP.usm` file.
+
+Select **Replace Alien: Isolation menu**, then click **Restore Original Menu** to copy that backup back into place.
+
+### GIFs and still images
+
+GIFs use their own animation duration. They are exported once, with any selected trim, audio and fades applied.
+
+Still images have a 60-second default timeline. You can shorten it in the editor and add audio and fades.
+
+The exported USM uses a 1920×1080 frame. The entire picture is fitted inside it while preserving its proportions, with unused space filled in black.
+
+## Run from source
+
+The tested environment is Windows x64 with Python 3.12.10.
+
+From the repository folder in PowerShell:
 
 ```powershell
 py -3.12 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Create a `tools` folder beside `main.py` and put the project's tested Windows
-x64 FFmpeg 8.1.1 binaries there. The development copies can be used to review
-this draft locally. The plan is to distribute those same binaries as a
-versioned release download.
+Download [the tested FFmpeg tools](https://github.com/Maryx42/steve-encoder/releases/download/v1.0/steve-encoder-ffmpeg-8.1.1-win-x64.zip) and extract the ZIP into the repository folder.
 
-| File | Expected SHA-256 |
+The result should include:
+
+```text
+steve-encoder/
+├── main.py
+├── mux_usm.py
+├── video_editor.py
+├── still_image_preview.py
+└── tools/
+    ├── ffmpeg.exe
+    └── ffprobe.exe
+```
+
+Run the application:
+
+```powershell
+& .\.venv\Scripts\python.exe .\main.py
+```
+
+The tools ZIP contains the project's tested FFmpeg 8.1.1 build. The expected SHA-256 values are:
+
+| File | SHA-256 |
 | --- | --- |
-| `tools/ffmpeg.exe` | `5e807d08dfd28a29861f7e6bcfa4f904bf2f889eabeed69acceb568fa2a345e0` |
-| `tools/ffprobe.exe` | `6807283244b742f437f34e6e9f83a5f3c8f14857ff453c7004b4ddceec7a7ad7` |
+| `ffmpeg.exe` | `5e807d08dfd28a29861f7e6bcfa4f904bf2f889eabeed69acceb568fa2a345e0` |
+| `ffprobe.exe` | `6807283244b742f437f34e6e9f83a5f3c8f14857ff453c7004b4ddceec7a7ad7` |
+
+To check your copies:
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\tools\ffmpeg.exe, .\tools\ffprobe.exe
-& .\.venv\Scripts\python.exe -m PyInstaller --clean --workpath .\build_release --distpath .\dist_release 'Steve Encoder Release.spec'
-& '.\dist_release\Steve Encoder\Steve Encoder.exe'
 ```
 
-Keep the entire `dist_release/Steve Encoder` folder together. To run from source
-with the same tools, use `& .\.venv\Scripts\python.exe .\main.py`.
+## Build the Windows application
 
-See [third-party notices](licenses/THIRD-PARTY-NOTICES.md),
-[source materials](licenses/SOURCE-MATERIALS.md), and the
-[library replacement instructions](licenses/LIBRARY-REPLACEMENT.md).
+After completing the source setup:
+
+```powershell
+& .\.venv\Scripts\python.exe -m PyInstaller --clean --workpath .\build_release --distpath .\dist_release "Steve Encoder Release.spec"
+```
+
+Launch the result:
+
+```powershell
+& ".\dist_release\Steve Encoder\Steve Encoder.exe"
+```
+
+This build produces an application folder. Keep its executable and `_internal` folder together when distributing it.
+
+## Technical documentation
+
+- [How the custom USM muxer works](docs/MUX_USM.md)
+- [Third-party notices](licenses/THIRD-PARTY-NOTICES.md)
+- [Dependency source materials](licenses/SOURCE-MATERIALS.md)
+- [Replacing bundled libraries](licenses/LIBRARY-REPLACEMENT.md)
+
+## Feedback
+
+For a bug report, include the input format, the steps you followed, any error message, and whether you used the packaged application or ran from source.
