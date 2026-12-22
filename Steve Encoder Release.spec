@@ -17,7 +17,10 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=[
+        'PySide6.QtPdf',
+        'PySide6.QtPdfWidgets',
+    ],
     noarchive=False,
     optimize=0,
 )
@@ -42,6 +45,31 @@ def is_external_icu(entry):
 
 
 a.binaries = [entry for entry in a.binaries if not is_external_icu(entry)]
+
+# Exclude unused Qt modules and unsupported image-format plugins.
+def is_unused_qt_component(entry):
+    name = str(entry[0]).replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return name in {
+        "qpdf.dll",
+        "qt6pdf.dll",
+        "qt6pdfwidgets.dll",
+        "qt6quick.dll",
+        "qt6qml.dll",
+        "qt6qmlmeta.dll",
+        "qt6qmlmodels.dll",
+        "qt6qmlworkerscript.dll",
+        "qt6opengl.dll",
+        "qicns.dll",
+        "qtga.dll",
+        "qtiff.dll",
+        "qwbmp.dll",
+    }
+
+
+a.binaries = [
+    entry for entry in a.binaries
+    if not is_unused_qt_component(entry)
+]
 
 pyz = PYZ(a.pure)
 

@@ -1,40 +1,60 @@
-# Replacing libraries in the folder-based release
+# Replacing bundled libraries
 
-These instructions apply to **Steve Encoder Release.spec**, not the legacy
-single-file executable. No integrity check in Steve Encoder prevents replacing
-its libraries. Replacement must preserve the APIs/ABIs used by the application.
+Steve Encoder does not impose a signature or integrity check on replacement
+libraries. Replacement components must preserve the APIs/ABIs the program uses.
+These instructions grant no additional license to any third-party component.
 
-1. Close Steve Encoder. Copy the entire installed application folder to a
-   writable location and retain an untouched backup.
-2. In that copy, replace the relevant libraries under `_internal/PySide6`.
-   Qt DLLs and plugins must form a compatible set: Windows x64, release build,
-   compatible MSVC runtime, and compatible Qt 6.11/PySide6 6.11.2 ABI. Keep plugin
-   subdirectories such as `plugins/platforms` and `plugins/multimedia` intact.
-   Prefer rebuilding the same source version with your changes.
-3. If changing PySide6 or Shiboken, also replace the corresponding `.pyd` and
-   `.dll` files in `_internal/PySide6` and `_internal/shiboken6`. Changes to Python
-   wrapper modules embedded by PyInstaller require rebuilding the application
-   against the modified packages, using the project source and release spec.
-4. Qt's preview FFmpeg libraries are in `_internal/PySide6`: avcodec-61,
-   avformat-61, avutil-59, swresample-5 and swscale-8 DLLs. Supply an ABI-compatible
-   set and its dependencies. These are separate from the export executables in
-   `_internal/tools`; keep the latter's command-line capabilities compatible
-   with the application if replacing them.
-5. Launch `Steve Encoder.exe` from the copied folder. Check video selection,
-   preview/playback/seeking, custom audio, fades, volume and a short USM encode.
-   Restore the backup if your replacement is incompatible.
+## Portable application folder
 
-Rebuild from the project root (an appropriate Python environment is required):
+1. Close Steve Encoder. Copy the complete extracted application folder to a
+   writable location, retaining an untouched backup.
+2. Replace Qt DLLs/plugins under `_internal/PySide6` with a mutually compatible
+   Windows x64 release-build set. Keep the Qt 6.11/PySide6 6.11.2 ABI, compatible
+   MSVC runtime, and plugin subdirectories such as `plugins/platforms` and
+   `plugins/multimedia`. Rebuilding the same source release is the starting point.
+3. If changing PySide6 or Shiboken, replace their corresponding `.pyd` and `.dll`
+   files under `_internal/PySide6` and `_internal/shiboken6`. Changes to embedded
+   Python wrapper modules require rebuilding the application against the modified
+   packages using the repository source and release specification.
+4. Qt's preview FFmpeg DLLs are under `_internal/PySide6`: avcodec-61,
+   avformat-61, avutil-59, swresample-5 and swscale-8. Replace a compatible set
+   together with its dependencies. The separate export executables are under
+   `_internal/tools`; keep their command-line capabilities compatible with the
+   application.
+5. Launch `Steve Encoder.exe` from that copy. Check media selection, playback,
+   seeking, custom audio, fades, volume and a short USM export. Restore your
+   backup if the replacement is incompatible.
 
-```powershell
-.\.venv\Scripts\python.exe -B -m PyInstaller --noconfirm --workpath .\build_release --distpath .\dist_release 'Steve Encoder Release.spec'
+## Standalone executable
+
+PyInstaller's single-file executable extracts bundled libraries to a temporary
+directory on launch; editing that temporary copy is not a persistent replacement
+method. Use the portable download for direct replacement, or rebuild the
+standalone executable from the application source with the modified dependencies.
+
+## Rebuilding the application
+
+Set up the source checkout as described in its README. Install your modified
+Qt/PySide6/Shiboken packages into the Python environment used for packaging,
+keeping their APIs compatible with the application. Replace `tools/ffmpeg.exe`
+and `tools/ffprobe.exe` if rebuilding the export tools. From the repository root:
+
+```text
+& .\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm --workpath .\build_release --distpath .\dist_release "Steve Encoder Release.spec"
 ```
 
-Distribute the **whole** `dist_release/Steve Encoder` directory. The executable
-alone is insufficient. The installer should copy this directory without
-preventing replacement of these libraries. License documents reside in
-`_internal/licenses`.
+This produces `dist_release/Steve Encoder/Steve Encoder.exe` and its `_internal`
+folder. Distribute the whole application folder. Its dependency notices are
+under `_internal/licenses`, and the application MIT license is `_internal/LICENSE`.
 
-Validation boundary: directory contents can be inspected automatically; running
-with independently modified Qt libraries has not yet been tested. No claim of
-binary compatibility with arbitrary Qt/FFmpeg versions is made.
+For standalone output, make a copy of the release specification. Pass
+`a.binaries` and `a.datas` to EXE after `a.scripts`, remove `exclude_binaries=True`,
+and remove the COLLECT call. Preserve the source/asset paths and the unwanted
+PDF/virtual-keyboard/ICU filters. Run PyInstaller against that copy. If the copied
+specification is outside the repository, make its input paths absolute.
+
+The dependency source package contains official source archives and preserved
+build instructions. Rebuilding the vendor Qt libraries or running the application
+against independently modified Qt libraries has not been tested by this project.
+No compatibility with arbitrary library versions or byte-identical rebuild is
+promised.

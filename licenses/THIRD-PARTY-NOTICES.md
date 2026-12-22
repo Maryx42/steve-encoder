@@ -1,36 +1,41 @@
-# Steve Encoder: third-party notices
+# Third-party notices
 
-This directory preserves third-party license texts. These licenses apply to the
-respective components, not automatically to Steve Encoder's application code.
-This collection is in preparation; see SOURCE-MATERIALS.md for outstanding work.
+Steve Encoder's application code is licensed under the MIT License. Dependencies,
+the font and artwork retain their own licenses and copyrights.
 
-| Component | Version | License materials |
+| Component | Version | Included license/notice files |
 | --- | --- | --- |
-| Python | 3.12.10 | python/LICENSE.txt, copied from the Python installation used to build the application; includes bundled third-party notices |
-| Qt, PySide6, Shiboken | 6.11.2 | qt/LGPL-3.0-only.txt and qt/GPL-3.0-only.txt (the GPL text is incorporated by LGPLv3) |
-| FFmpeg and ffprobe export tools | 8.1.1 | ffmpeg-export/COPYING.LGPLv2.1 and LICENSE.md |
-| Qt preview FFmpeg libraries | 7.1.5 | ffmpeg-preview/COPYING.LGPLv2.1 and LICENSE.md |
-| Export-tool dependencies and runtimes | See preserved build records | ffmpeg-export/dav1d, zlib, libgcc, libwinpthread, crt and headers |
-| Sevastopol Interface | 1.0 | Copyright RNRCFan 2015; embedded license identifies FontStruct Non-Commercial License. Redistribution permission remains unverified. |
+| Python | 3.12.10 | python/LICENSE.txt, including Python's bundled component notices |
+| Qt, PySide6 and Shiboken | 6.11.2 | qt/ and pyside-shiboken/; LGPLv3 alternative |
+| Components within Qt | Versions recorded in the upstream notices | qt/THIRD-PARTY-NOTICES.txt |
+| FFmpeg/ffprobe export tools | 8.1.1 | ffmpeg-export/; LGPLv2.1 or later |
+| Qt preview FFmpeg | 7.1.5 | ffmpeg-preview/; LGPLv2.1 or later |
+| dav1d and export zlib | 1.5.4 and 1.4 | ffmpeg-export/dav1d/ and ffmpeg-export/zlib/ |
+| Preview zlib | 1.3.1 | ffmpeg-preview/zlib-1.3.1-LICENSE |
+| GCC and MinGW-w64 runtime components | GCC 16.2.0; MinGW-w64 14.0.0.r598.ge3d18511f | ffmpeg-export/libgcc/, libwinpthread/, crt/ and headers/; GCC Runtime Library Exception included |
+| Mesa and its LLVM component | 11.2.2 and 3.6.2 | mesa/ and llvm/ |
+| OpenSSL libcrypto | 3.0.16 | openssl/; Apache-2.0 |
+| Microsoft Visual C++ runtime | Vendor-supplied Python/Qt versions | microsoft-runtime/; Microsoft terms |
+| Sevastopol Interface | 1.0 | Copyright RNRCFan 2015; embedded FontStruct Non-Commercial License; redistribution permission remains unverified |
 
-Qt is copyright its respective contributors and The Qt Company Ltd. FFmpeg is
-copyright the FFmpeg developers. Individual copyright statements and conditions
-are retained in the supplied license files and corresponding source materials.
-No blanket permission for third-party assets is granted by the application's license.
+Qt is copyright The Qt Company Ltd. and its contributors. FFmpeg is copyright
+the FFmpeg developers. Other copyright and attribution notices are retained in
+the files above. Xenomorph artwork is by Sal (pienipallosalaatti); the application
+MIT license does not grant rights to the font or artwork.
 
-The included LGPL components may be modified and redistributed under their
-applicable licenses. Nothing in this notice restricts reverse engineering for
-debugging modifications to those components. They carry the warranty disclaimers
-in their license texts.
+The LGPL components may be modified and redistributed under their own terms.
+Steve Encoder's own terms do not prohibit reverse engineering for debugging
+modifications to those components. The GPL text is included because LGPLv3
+incorporates it; its presence does not license the entire application under GPL.
 
-Qt license texts were obtained from the official qt/qtbase v6.11.2 repository:
-https://github.com/qt/qtbase/tree/v6.11.2/LICENSES
+The release specification excludes Qt Virtual Keyboard, Qt PDF/PDFium and the
+unused Qt Quick/QML libraries. Upstream license collections may include texts
+for optional source components that are not present in the application.
 
-General upstream information:
-- https://www.qt.io/development/open-source-lgpl-obligations
-- https://ffmpeg.org/legal.html
-- https://docs.python.org/3.12/license.html
+[Dependency source materials](SOURCE-MATERIALS.md) and
+[library replacement instructions](LIBRARY-REPLACEMENT.md) accompany this file.
+The Microsoft runtime terms and redistribution references are retained under
+microsoft-runtime/; this notice itself does not establish redistribution rights.
 
-Qt's internal third-party notices (including image libraries/PDFium), exact MSVC
-runtime terms, and source/build correspondence still require completion. This
-document must not be represented as a completed distribution clearance.
+PyInstaller 6.22.2 supplies the bootloader under its packaging exception:
+https://pyinstaller.org/en/stable/license.html
